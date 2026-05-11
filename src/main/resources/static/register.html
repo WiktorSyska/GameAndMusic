@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStart Rejestracja</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="height: 120vh;">
+<div id="register-form">
+    <img src="img/logo.png" alt="Logo Firmy" id="logo">
+    <input type="email" name="email" id="email" placeholder="Email" required>
+    <br>
+    <input type="text" name="login" id="login" placeholder="Login" required>
+    <br>
+    <input type="password" name="password" id="password" placeholder="Hasło" required>
+    <br>
+    <input type="password" name="confirm-password" id="confirm-password" placeholder="Powtórz hasło" required>
+    <br>
+    <input type="text" name="country" id="country" placeholder="Kraj" required>
+    <br>
+    <input type="text" name="city" id="city" placeholder="Miejscowość" required>
+    <br>
+    <input type="text" name="postal-code" id="postal-code" placeholder="Kod pocztowy" required>
+    <br>
+    <input type="text" name="street" id="street" placeholder="Ulica" required>
+    <br>
+    <input type="text" name="address" id="address" placeholder="Numer domu/mieszkania" required>
+    <br>
+    <button type="button" onclick="register()">Zarejestruj się</button>
+    <p id="wiadomosc"></p>
+    <p>Posiadasz konto? <a href="login.html" id="login-link">Zaloguj się</a></p>
+</div>
+<script src="scripts.js"></script>
+</body>
+</html>
