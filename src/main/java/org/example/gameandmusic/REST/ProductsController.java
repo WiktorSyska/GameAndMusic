@@ -35,11 +35,11 @@ public class ProductsController {
         if(seller==null)return "{\"ok\":false}";
 
         DataCarrier dataCarrier = dataCarrierRepository.findById((long) p.getCarrier()).get();
-        ProductType productType = productTypeRepository.save(new ProductType(0L,p.getTitle(),"Brak opisu."));
+        ProductType productType = productTypeRepository.save(new ProductType(null,p.getTitle(),"Brak opisu."));
 
         String image=ImageController.downloadAndSaveImage(p.getLink());
 
-        Product product = new Product(0L, dataCarrier, seller, productType,p.getStock(), p.getPrice(),image);
+        Product product = new Product(null, dataCarrier, seller, productType,p.getStock(), p.getPrice(),image);
 
         produkty.save(product);
         return "{\"ok\":true}";

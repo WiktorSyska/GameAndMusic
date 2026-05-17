@@ -34,7 +34,7 @@ public class PaymentProcessor {
                 if(product.getStock()>0){
                     product.setStock(product.getStock()-1);
                     bought.getProductList().add(new ProductDTO(product));
-                    Transaction transaction = new Transaction(0L,user.getClient(),product, TransactionAction.BUY,product.getPrice());
+                    Transaction transaction = new Transaction(null,user.getClient(),product, TransactionAction.BUY,product.getPrice());
                     tranzakcje.save(transaction);
                 }
             }

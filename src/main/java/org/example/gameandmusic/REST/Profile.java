@@ -27,7 +27,7 @@ public class Profile {
     String editAddres(@RequestBody Address address){
         Client u = sessions.getClient();
         if(u==null)return "{\"ok\":false}";
-        address.setId(0L);
+        address.setId(null);
         address = adres.save(address);
         u.setAddress(address);
         clients.save(u);

@@ -58,7 +58,7 @@ public class Login {
         while (tokens.findByToken(token) != null) {
             token = randomString(40);
         }
-        tokens.save(new Session(0L, token, u));
+        tokens.save(new Session(null, token, u));
 
         ServletRequestAttributes attr = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
         HttpSession session = attr.getRequest().getSession();
@@ -111,11 +111,11 @@ public class Login {
         byte[] salt=new byte[16];
         for(int i=0;i<16;i++)
             salt[i]= ((byte) (Math.random()*256));
-        Address a = new Address(0L,map.get("country"),map.get("city"),map.get("street"),map.get("address"),map.get("postalcode"));
+        Address a = new Address(null,map.get("country"),map.get("city"),map.get("street"),map.get("address"),map.get("postalcode"));
         a = adres.save(a);
-        Client c = new Client(0L,false,a);
+        Client c = new Client(null,false,a);
         c = client.save(c);
-        User u =new User(0L,"anonymous","none",map.get("login"),map.get("email"),passhash(salt,map.get("password")),salt,c,null);
+        User u =new User(null,"anonymous","none",map.get("login"),map.get("email"),passhash(salt,map.get("password")),salt,c,null);
         users.save(u);
         return "{\"ok\":true}";
     }
@@ -152,7 +152,7 @@ public class Login {
         if(client!=null) {
             seller = sprzedawcy.findByClient(client);
             if(seller==null)
-                seller = sprzedawcy.save(new Seller(0L, user.getLogin(),null,client));
+                seller = sprzedawcy.save(new Seller(null, user.getLogin(),null,client));
         }
         if(seller==null) {
             Worker worker= user.getWorker();

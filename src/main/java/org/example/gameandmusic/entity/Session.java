@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Entity
 public class Session {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String token;
     @OneToOne
