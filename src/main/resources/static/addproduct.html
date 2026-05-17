@@ -1,73 +1,71 @@
 <!DOCTYPE html>
 <html lang="pl">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dodaj produkt GameStart</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Londrina+Solid&family=Rubik&display=swap"
-          rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodaj produkt – GameStart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
-
 <body onload="loadCarriers()">
+
 <div id="menu">
-  <a href="mainpage.html" id="logo_href">
-    <img src="img/logo.png" alt="logo GameStart" id="logo_img">
-  </a>
-  <div id="szukaj">
-    <input type="text" name="szukaj_produktow" id="szukaj_input" placeholder="Szukaj w GameStart">
-    <div id="lupa">
-      <img src="img/lupa.png" alt="szukaj_button">
+    <a href="mainpage.html" id="logo_href">
+        <img src="img/logo.png" alt="GameStart" id="logo_img">
+    </a>
+    <div id="szukaj">
+        <input type="text" id="szukaj_input" placeholder="Szukaj w GameStart">
+        <div id="lupa"><img src="img/lupa.png" alt="szukaj"></div>
     </div>
-    <div style="clear: both;"> </div>
-  </div>
-  <div style="max-width: 30%; width: 30%;"></div>
-  <a href="produkty.html" class="menu_href">
-    <div id="Twoje produkty" class="menu_button">
-      <img src="img/produkty.png" alt="produkty_button"><br>
-      <span class="menu_button_text">Twoje produkty</span>
-    </div>
-  </a>
-  <a href="ustawienia.html" class="menu_href">
-    <div id="ustawienia" class="menu_button">
-      <img src="img/ustawienia.png" alt="ustawienia_button"><br>
-      <span class="menu_button_text">Ustawienia konta</span>
-    </div>
-  </a>
-  <a href="koszyk.html" class="menu_href">
-    <div id="koszyk" class="menu_button">
-      <img src="img/koszyk.png" alt="koszyk_button"><br>
-      <span class="menu_button_text">Koszyk</span>
-    </div>
-  </a>
-  <div style="clear: both;"> </div>
+    <div class="menu-spacer"></div>
+    <a href="produkty.html" class="menu_href">
+        <div class="menu_button">
+            <img src="img/produkty.png" alt="">
+            <span class="menu_button_text">Twoje produkty</span>
+        </div>
+    </a>
+    <a href="ustawienia.html" class="menu_href">
+        <div class="menu_button">
+            <img src="img/ustawienia.png" alt="">
+            <span class="menu_button_text">Ustawienia konta</span>
+        </div>
+    </a>
+    <a href="koszyk.html" class="menu_href">
+        <div class="menu_button">
+            <img src="img/koszyk.png" alt="">
+            <span class="menu_button_text">Koszyk</span>
+        </div>
+    </a>
 </div>
 
 <div id="container">
-  <h1 style="text-align: center;">Dodaj produkt:</h1>
-  <div style="text-align: center;">
-    <input type="text" name="title" id="title" placeholder="Nazwa produktu" required>
-    <br>
-    <input type="number" name="price" id="price" placeholder="Cena" step="0.01" min="0" required>
-    <br>
-    <input type="number" name="stock" id="stock" placeholder="Ilość w magazynie" min="1" required>
-    <br>
-    <input type="text" name="link" id="link" placeholder="Link do zdjęcia" required>
-    <br>
-    <select name="carrier" id="carrier" required style="background-color: #D9D9D9; margin-bottom: 20px; padding: 16px; width: 378px; box-sizing: border-box; font-size: 20px;">
-      <option value="">Wybierz nośnik...</option>
-    </select>
-    <br>
-    <button type="button" onclick="addProduct()">Wystaw</button>
-  </div>
-  <div id="wiadomosc" style="text-align: center; margin-top: 20px;"></div>
+    <h1>Wystaw produkt</h1>
+    <div class="form-card">
+        <input type="text" id="title" placeholder="Nazwa produktu">
+        <input type="number" id="price" placeholder="Cena (zł)" step="0.01" min="0">
+        <input type="number" id="stock" placeholder="Ilość w magazynie" min="1">
+
+        <!-- Zdjęcie: upload pliku LUB link URL -->
+        <label class="file-label">
+            <span class="file-label-icon">📁</span>
+            <span>Wybierz zdjęcie z dysku…</span>
+            <input type="file" id="image-file" accept="image/*">
+        </label>
+        <div id="file-name-display"></div>
+
+        <input type="text" id="link" placeholder="…lub wklej link do zdjęcia (URL)">
+
+        <select id="carrier">
+            <option value="">Wybierz nośnik…</option>
+        </select>
+
+        <button class="btn-primary" onclick="addProduct()">Wystaw</button>
+        <div id="wiadomosc"></div>
+    </div>
 </div>
 
 <script src="scripts.js"></script>
 </body>
-
 </html>

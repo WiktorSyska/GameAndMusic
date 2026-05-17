@@ -1,65 +1,64 @@
 <!DOCTYPE html>
 <html lang="pl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Twoje produkty GameStart</title>
+    <title>Twoje produkty – GameStart</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Londrina+Solid&family=Rubik&display=swap"
-            rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
-
 <body onload="loadTransactions()">
+
 <div id="menu">
     <a href="mainpage.html" id="logo_href">
-        <img src="img/logo.png" alt="logo GameStart" id="logo_img">
+        <img src="img/logo.png" alt="GameStart" id="logo_img">
     </a>
     <div id="szukaj">
-        <input type="text" name="szukaj_produktow" id="szukaj_input" placeholder="Szukaj w GameStart">
-        <div id="lupa">
-            <img src="img/lupa.png" alt="szukaj_button">
-        </div>
-        <div style="clear: both;"> </div>
+        <input type="text" id="szukaj_input" placeholder="Szukaj w GameStart">
+        <div id="lupa"><img src="img/lupa.png" alt="szukaj"></div>
     </div>
-    <div style="max-width: 30%; width: 30%;"></div>
+    <div class="menu-spacer"></div>
     <a href="produkty.html" class="menu_href">
-        <div id="Twoje produkty" class="menu_button">
-            <img src="img/produkty.png" alt="produkty_button"><br>
+        <div class="menu_button">
+            <img src="img/produkty.png" alt="">
             <span class="menu_button_text">Twoje produkty</span>
         </div>
     </a>
     <a href="ustawienia.html" class="menu_href">
-        <div id="ustawienia" class="menu_button">
-            <img src="img/ustawienia.png" alt="ustawienia_button"><br>
+        <div class="menu_button">
+            <img src="img/ustawienia.png" alt="">
             <span class="menu_button_text">Ustawienia konta</span>
         </div>
     </a>
     <a href="koszyk.html" class="menu_href">
-        <div id="koszyk" class="menu_button">
-            <img src="img/koszyk.png" alt="koszyk_button"><br>
+        <div class="menu_button">
+            <img src="img/koszyk.png" alt="">
             <span class="menu_button_text">Koszyk</span>
         </div>
     </a>
-    <div style="clear: both;"> </div>
 </div>
 
 <div id="container">
-    <h1 style="text-align: center;">Twoje transakcje:</h1>
-    <div id="transactions-list">
-        <p style="text-align: center;">Brak transakcji</p>
+    <h1>Twoje transakcje</h1>
+
+    <div class="balance-bar">
+        <span class="balance-label">Bilans konta</span>
+        <span class="balance-amount zero" id="balance-amount">0.00 zł</span>
     </div>
-    <div style="text-align: center; margin-top: 30px;">
+
+    <div id="transactions-list">
+        <div class="empty-state">Ładowanie…</div>
+    </div>
+
+    <div class="action-bar">
         <a href="addproduct.html">
-            <button id="add-product-button">Dodaj produkt</button>
+            <button class="btn-primary">+ Wystaw produkt</button>
         </a>
     </div>
 </div>
 
 <script src="scripts.js"></script>
 </body>
-
 </html>

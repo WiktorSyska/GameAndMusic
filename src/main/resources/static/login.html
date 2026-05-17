@@ -1,21 +1,20 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>GameStart Logowanie</title>
-	<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie – GameStart</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="login-form">
-	<img src="img/logo.png" alt="Logo Firmy" id="logo">
-	<input type="text" name="login" id="login" placeholder="Login" required>
-	<br>
-	<input type="password" name="password" id="password" placeholder="Hasło" required>
-	<br>
-	<button type="button" onclick="login()">Zaloguj się</button>
-	<p id="wiadomosc"></p>
-	<p>Nie posiadasz konta? <a href="register.html" id="register-link">Zarejestruj się</a></p>
+    <img src="img/logo.png" alt="GameStart" id="logo">
+    <input type="text" id="login" placeholder="Login">
+    <input type="password" id="password" placeholder="Hasło">
+    <button onclick="login()">Zaloguj się</button>
+    <p id="wiadomosc"></p>
+    <p>Nie masz konta? <a href="register.html" id="register-link">Zarejestruj się</a></p>
 </div>
 <script src="scripts.js"></script>
 </body>

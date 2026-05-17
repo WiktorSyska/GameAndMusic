@@ -58,6 +58,13 @@ public class Login {
         while (tokens.findByToken(token) != null) {
             token = randomString(40);
         }
+
+        Session existing = tokens.findByUser(u);
+        if (existing != null) {
+            tokens.delete(existing);
+        }
+
+
         tokens.save(new Session(null, token, u));
 
         ServletRequestAttributes attr = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();

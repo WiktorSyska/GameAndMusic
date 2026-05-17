@@ -1,6 +1,17 @@
 // ============================================================
-// GameStart - wspólne funkcje JS dla wszystkich stron
+// GameStart - scripts.js
 // ============================================================
+
+// ------------------- ACTIVE TAB -------------------
+(function markActiveTab() {
+    var path = window.location.pathname.split('/').pop();
+    document.querySelectorAll('.menu_button').forEach(function(btn) {
+        var href = btn.closest('a') ? btn.closest('a').getAttribute('href') : '';
+        if (href && path && href === path) {
+            btn.classList.add('active');
+        }
+    });
+})();
 
 // ------------------- LOGOWANIE -------------------
 function login() {
@@ -13,7 +24,7 @@ function login() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ login: loginInput, password: passwordInput })
     })
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             if (data.ok) {
                 localStorage.setItem("token", data.data.token);
@@ -22,9 +33,7 @@ function login() {
                 wiadomosc.textContent = "Błąd logowania: " + (data.data ? data.data.message : "nieznany błąd");
             }
         })
-        .catch(err => {
-            wiadomosc.textContent = "Błąd połączenia: " + err.message;
-        });
+        .catch(err => { wiadomosc.textContent = "Błąd połączenia: " + err.message; });
 }
 
 // ------------------- REJESTRACJA -------------------
@@ -33,10 +42,7 @@ function register() {
     var password = document.getElementById("password").value;
     var confirmPassword = document.getElementById("confirm-password").value;
 
-    if (password !== confirmPassword) {
-        wiadomosc.textContent = "Hasła nie są identyczne";
-        return;
-    }
+    if (password !== confirmPassword) { wiadomosc.textContent = "Hasła nie są identyczne"; return; }
 
     var payload = {
         login: document.getElementById("login").value,
@@ -54,7 +60,7 @@ function register() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     })
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             if (data.ok) {
                 wiadomosc.textContent = "Rejestracja udana. Możesz się zalogować.";
@@ -63,206 +69,152 @@ function register() {
                 wiadomosc.textContent = "Błąd rejestracji: " + (data.data ? data.data.message : "nieznany błąd");
             }
         })
-        .catch(err => {
-            wiadomosc.textContent = "Błąd połączenia: " + err.message;
-        });
+        .catch(err => { wiadomosc.textContent = "Błąd połączenia: " + err.message; });
 }
 
 // ------------------- WYLOGOWANIE -------------------
 function logout() {
     fetch("/api/logout", { method: "DELETE" })
-        .then(() => {
-            localStorage.removeItem("token");
-            window.location.href = "index.html";
-        })
-        .catch(err => {
-            console.error("Błąd wylogowania:", err);
+        .finally(() => {
             localStorage.removeItem("token");
             window.location.href = "index.html";
         });
 }
 
-// ------------------- ŁADOWANIE PRODUKTÓW (strona główna) -------------------
+// ------------------- PRODUKTY (strona główna) -------------------
 var produkty = [];
 
 function loadProducts() {
     fetch("/api/products")
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             produkty = data.productList || [];
-            showProducts();
+            showProducts(produkty);
         })
         .catch(err => console.error("Błąd ładowania produktów:", err));
 }
 
-function showProducts() {
+function showProducts(lista) {
     var container = document.getElementById("container");
     if (!container) return;
-    container.innerHTML = '<div class="row" id="row0"></div>';
-    var row = 0;
-    var rowcontainer = document.getElementById("row" + row);
-    var i = 0;
-
     var zapisane = getKoszyk();
 
-    produkty.forEach(produkt => {
-        var code = "";
-        code += '<div class="game-container" data-product-id="' + produkt.id + '"> ';
-        code += '<div class="game-image-container"><img src="' + produkt.image + '" alt="' + produkt.title + '" class="game-image"></div>';
-        code += '<div class="game-price">' + produkt.price + ' zł</div>';
-        code += '<div class="game-title">' + produkt.title + '</div>';
-        code += '<div class="game-author">Sprzedawca: ' + produkt.seller + '</div>';
-        if (zapisane.includes(produkt.id)) {
-            code += '<button class="add-to-cart" data-added="true" onclick="addToCart(' + produkt.id + ')">Dodano</button>';
-        } else {
-            code += '<button class="add-to-cart" data-added="false" onclick="addToCart(' + produkt.id + ')">Dodaj do koszyka</button>';
-        }
-        code += '</div>';
-        rowcontainer.innerHTML += code;
-        if (i % 3 == 2) {
-            row++;
-            container.innerHTML += '<div class="row" id="row' + row + '"></div>';
-            rowcontainer = document.getElementById("row" + row);
-        }
-        i++;
+    if (lista.length === 0) {
+        container.innerHTML = '<div class="empty-state">Brak dostępnych produktów</div>';
+        return;
+    }
+
+    var grid = document.createElement('div');
+    grid.className = 'products-grid';
+
+    lista.forEach(function(produkt) {
+        var added = zapisane.includes(produkt.id);
+        var card = document.createElement('div');
+        card.className = 'game-card';
+        card.dataset.productId = produkt.id;
+        card.innerHTML =
+            '<img src="' + produkt.image + '" alt="' + produkt.title + '" class="game-card-img" onerror="this.style.opacity=\'0\'">' +
+            '<div class="game-card-body">' +
+            '<div class="game-card-title">' + produkt.title + '</div>' +
+            '<div class="game-card-seller">' + produkt.seller + '</div>' +
+            '<div class="game-card-footer">' +
+            '<span class="game-card-price">' + produkt.price + ' zł</span>' +
+            '<button class="add-to-cart" data-added="' + added + '" onclick="addToCart(' + produkt.id + ')">' + (added ? 'Dodano' : 'Dodaj') + '</button>' +
+            '</div>' +
+            '</div>';
+        grid.appendChild(card);
     });
+
+    container.innerHTML = '';
+    container.appendChild(grid);
 }
 
 function filterProducts() {
     var input = document.getElementById("szukaj_input");
     if (!input) return;
     var filter = input.value.toLowerCase();
-    var container = document.getElementById("container");
-    container.innerHTML = '<div class="row" id="row0"></div>';
-    var row = 0;
-    var rowcontainer = document.getElementById("row" + row);
-    var i = 0;
-
-    var zapisane = getKoszyk();
-
-    produkty.forEach(produkt => {
-        if (produkt.title.toLowerCase().includes(filter)) {
-            var code = "";
-            code += '<div class="game-container" data-product-id="' + produkt.id + '"> ';
-            code += '<div class="game-image-container"><img src="' + produkt.image + '" alt="' + produkt.title + '" class="game-image"></div>';
-            code += '<div class="game-price">' + produkt.price + ' zł</div>';
-            code += '<div class="game-title">' + produkt.title + '</div>';
-            code += '<div class="game-author">Sprzedawca: ' + produkt.seller + '</div>';
-            if (zapisane.includes(produkt.id)) {
-                code += '<button class="add-to-cart" data-added="true" onclick="addToCart(' + produkt.id + ')">Dodano</button>';
-            } else {
-                code += '<button class="add-to-cart" data-added="false" onclick="addToCart(' + produkt.id + ')">Dodaj do koszyka</button>';
-            }
-            code += '</div>';
-            rowcontainer.innerHTML += code;
-            if (i % 3 == 2) {
-                row++;
-                container.innerHTML += '<div class="row" id="row' + row + '"></div>';
-                rowcontainer = document.getElementById("row" + row);
-            }
-            i++;
-        }
-    });
+    showProducts(produkty.filter(function(p) { return p.title.toLowerCase().includes(filter); }));
 }
 
-// ------------------- KOSZYK (localStorage) -------------------
+// ------------------- KOSZYK -------------------
 function getKoszyk() {
-    var zapisaneId = localStorage.getItem("zapisaneId");
-    if (zapisaneId) {
-        try { return JSON.parse(zapisaneId); } catch (e) { return []; }
-    }
-    return [];
+    try { return JSON.parse(localStorage.getItem("zapisaneId") || "[]"); }
+    catch(e) { return []; }
 }
 
-function setKoszyk(arr) {
-    localStorage.setItem("zapisaneId", JSON.stringify(arr));
-}
+function setKoszyk(arr) { localStorage.setItem("zapisaneId", JSON.stringify(arr)); }
 
 function addToCart(id) {
-    var gameContainer = document.querySelector('.game-container[data-product-id="' + id + '"]');
+    var card = document.querySelector('.game-card[data-product-id="' + id + '"]');
     var zapisane = getKoszyk();
-    if (gameContainer) {
-        var button = gameContainer.querySelector("button");
-        if (button) {
-            if (button.dataset.added === "false") {
-                button.dataset.added = "true";
-                button.textContent = "Dodano";
-                if (!zapisane.includes(id)) zapisane.push(id);
-            } else {
-                button.dataset.added = "false";
-                button.textContent = "Dodaj do koszyka";
-                zapisane = zapisane.filter(x => x !== id);
-            }
-            setKoszyk(zapisane);
+    if (card) {
+        var btn = card.querySelector("button");
+        if (!btn) return;
+        if (btn.dataset.added === "false") {
+            btn.dataset.added = "true";
+            btn.textContent = "Dodano";
+            if (!zapisane.includes(id)) zapisane.push(id);
+        } else {
+            btn.dataset.added = "false";
+            btn.textContent = "Dodaj";
+            zapisane = zapisane.filter(function(x) { return x !== id; });
         }
-    } else {
-        // wywołanie z poziomu koszyka — usuwanie
-        zapisane = zapisane.filter(x => x !== id);
         setKoszyk(zapisane);
+    } else {
+        setKoszyk(zapisane.filter(function(x) { return x !== id; }));
         showCart();
     }
 }
 
-// ------------------- WIDOK KOSZYKA -------------------
 function showCart() {
     var cartItems = document.getElementById("cart-items");
     if (!cartItems) return;
     var zapisane = getKoszyk();
 
     if (zapisane.length === 0) {
-        cartItems.innerHTML = '<p style="text-align: center;">Brak produktów w koszyku</p>';
+        cartItems.innerHTML = '<div class="empty-state">Koszyk jest pusty</div>';
         return;
     }
 
     fetch("/api/products")
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
-            var allProducts = data.productList || [];
-            var inCart = allProducts.filter(p => zapisane.includes(p.id));
+            var inCart = (data.productList || []).filter(function(p) { return zapisane.includes(p.id); });
             if (inCart.length === 0) {
-                cartItems.innerHTML = '<p style="text-align: center;">Brak produktów w koszyku</p>';
+                cartItems.innerHTML = '<div class="empty-state">Koszyk jest pusty</div>';
                 return;
             }
-            var html = '<div class="row" id="row0"></div>';
-            cartItems.innerHTML = html;
-            var rowcontainer = document.getElementById("row0");
-            var row = 0;
-            var i = 0;
-            inCart.forEach(produkt => {
-                var code = "";
-                code += '<div class="game-container" data-product-id="' + produkt.id + '"> ';
-                code += '<div class="game-image-container"><img src="' + produkt.image + '" alt="' + produkt.title + '" class="game-image"></div>';
-                code += '<div class="game-price">' + produkt.price + ' zł</div>';
-                code += '<div class="game-title">' + produkt.title + '</div>';
-                code += '<div class="game-author">Sprzedawca: ' + produkt.seller + '</div>';
-                code += '<button class="add-to-cart" onclick="addToCart(' + produkt.id + ')">Usuń z koszyka</button>';
-                code += '</div>';
-                rowcontainer.innerHTML += code;
-                if (i % 3 === 2) {
-                    row++;
-                    cartItems.innerHTML += '<div class="row" id="row' + row + '"></div>';
-                    rowcontainer = document.getElementById("row" + row);
-                }
-                i++;
+            var list = document.createElement('div');
+            list.className = 'list-view';
+            inCart.forEach(function(produkt) {
+                var item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML =
+                    '<img src="' + produkt.image + '" alt="' + produkt.title + '" class="list-item-thumb" onerror="this.style.opacity=\'0\'">' +
+                    '<div class="list-item-info">' +
+                    '<div class="list-item-title">' + produkt.title + '</div>' +
+                    '<div class="list-item-seller">' + produkt.seller + '</div>' +
+                    '</div>' +
+                    '<span class="list-item-price neutral">' + produkt.price.toFixed(2) + ' zł</span>' +
+                    '<button class="list-item-action" onclick="addToCart(' + produkt.id + ')">Usuń</button>';
+                list.appendChild(item);
             });
+            cartItems.innerHTML = '';
+            cartItems.appendChild(list);
         });
 }
 
 function buyNow() {
     var zapisane = getKoszyk();
     var wiadomosc = document.getElementById("wiadomosc");
-    if (zapisane.length === 0) {
-        if (wiadomosc) wiadomosc.textContent = "Koszyk jest pusty";
-        return;
-    }
-    var productList = { productList: zapisane.map(id => ({ id: id })) };
+    if (zapisane.length === 0) { if (wiadomosc) wiadomosc.textContent = "Koszyk jest pusty"; return; }
 
     fetch("/api/buy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(productList)
+        body: JSON.stringify({ productList: zapisane.map(function(id) { return { id: id }; }) })
     })
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             if (data.productList && data.productList.length > 0) {
                 setKoszyk([]);
@@ -271,90 +223,90 @@ function buyNow() {
                 if (wiadomosc) wiadomosc.textContent = "Nie udało się dokonać zakupu. Czy jesteś zalogowany?";
             }
         })
-        .catch(err => {
-            if (wiadomosc) wiadomosc.textContent = "Błąd: " + err.message;
-        });
+        .catch(err => { if (wiadomosc) wiadomosc.textContent = "Błąd: " + err.message; });
 }
 
-// ------------------- TRANSAKCJE (produkty.html) -------------------
+// ------------------- TRANSAKCJE -------------------
 function loadTransactions() {
-    var list = document.getElementById("transactions-list");
-    if (!list) return;
+    var listEl = document.getElementById("transactions-list");
+    var balanceEl = document.getElementById("balance-amount");
+    if (!listEl) return;
+
     fetch("/api/transactions")
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             var products = data.productList || [];
+
+            // Bilans
+            if (balanceEl) {
+                var total = products.reduce(function(sum, p) { return sum + p.price; }, 0);
+                balanceEl.textContent = (total >= 0 ? '+' : '') + total.toFixed(2) + ' zł';
+                balanceEl.className = 'balance-amount ' + (total > 0 ? 'positive' : total < 0 ? 'negative' : 'zero');
+            }
+
             if (products.length === 0) {
-                list.innerHTML = '<p style="text-align: center;">Brak transakcji</p>';
+                listEl.innerHTML = '<div class="empty-state">Brak transakcji</div>';
                 return;
             }
-            list.innerHTML = '<div class="row" id="row0"></div>';
-            var rowcontainer = document.getElementById("row0");
-            var row = 0;
-            var i = 0;
-            products.forEach(produkt => {
-                var code = "";
-                code += '<div class="game-container"> ';
-                code += '<div class="game-image-container"><img src="' + produkt.image + '" alt="' + produkt.title + '" class="game-image"></div>';
-                code += '<div class="game-price">' + produkt.price + ' zł</div>';
-                code += '<div class="game-title">' + produkt.title + '</div>';
-                code += '<div class="game-author">Sprzedawca: ' + produkt.seller + '</div>';
-                code += '</div>';
-                rowcontainer.innerHTML += code;
-                if (i % 3 === 2) {
-                    row++;
-                    list.innerHTML += '<div class="row" id="row' + row + '"></div>';
-                    rowcontainer = document.getElementById("row" + row);
-                }
-                i++;
+
+            var listView = document.createElement('div');
+            listView.className = 'list-view';
+
+            products.forEach(function(produkt) {
+                var neg = produkt.price < 0;
+                var priceClass = neg ? 'negative' : 'positive';
+                var priceStr = (neg ? '' : '+') + produkt.price.toFixed(2) + ' zł';
+
+                var item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML =
+                    '<img src="' + produkt.image + '" alt="' + produkt.title + '" class="list-item-thumb" onerror="this.style.opacity=\'0\'">' +
+                    '<div class="list-item-info">' +
+                    '<div class="list-item-title">' + produkt.title + '</div>' +
+                    '<div class="list-item-seller">' + produkt.seller + '</div>' +
+                    '</div>' +
+                    '<span class="list-item-price ' + priceClass + '">' + priceStr + '</span>';
+                listView.appendChild(item);
             });
+
+            listEl.innerHTML = '';
+            listEl.appendChild(listView);
         })
-        .catch(err => {
-            list.innerHTML = '<p style="text-align: center;">Błąd ładowania transakcji</p>';
-        });
+        .catch(function() { listEl.innerHTML = '<div class="empty-state">Błąd ładowania transakcji</div>'; });
 }
 
-// ------------------- USTAWIENIA - ADRES -------------------
+// ------------------- ADRES -------------------
 function loadAddress() {
     fetch("/api/profile")
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             if (!data) return;
-            if (document.getElementById("country")) document.getElementById("country").value = data.country || "";
-            if (document.getElementById("city")) document.getElementById("city").value = data.city || "";
-            if (document.getElementById("zipCode")) document.getElementById("zipCode").value = data.zipCode || "";
-            if (document.getElementById("street")) document.getElementById("street").value = data.street || "";
-            if (document.getElementById("address")) document.getElementById("address").value = data.number || "";
+            ['country','city','zipCode','street'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = data[id] || '';
+            });
+            var addr = document.getElementById("address");
+            if (addr) addr.value = data.number || '';
         })
-        .catch(err => console.error("Błąd ładowania adresu:", err));
+        .catch(function(err) { console.error("Błąd ładowania adresu:", err); });
 }
 
 function saveAddress() {
     var wiadomosc = document.getElementById("wiadomosc");
-    var payload = {
-        country: document.getElementById("country").value,
-        city: document.getElementById("city").value,
-        zipCode: document.getElementById("zipCode").value,
-        street: document.getElementById("street").value,
-        number: document.getElementById("address").value
-    };
-
     fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-    })
-        .then(response => response.json())
-        .then(data => {
-            if (data.ok) {
-                wiadomosc.textContent = "Pomyślnie zmieniono dane";
-            } else {
-                wiadomosc.textContent = "Błąd zapisu danych - czy jesteś zalogowany?";
-            }
+        body: JSON.stringify({
+            country: document.getElementById("country").value,
+            city: document.getElementById("city").value,
+            zipCode: document.getElementById("zipCode").value,
+            street: document.getElementById("street").value,
+            number: document.getElementById("address").value
         })
-        .catch(err => {
-            wiadomosc.textContent = "Błąd: " + err.message;
-        });
+    })
+        .then(r => r.json())
+        .then(data => { wiadomosc.textContent = data.ok ? "Zapisano pomyślnie" : "Błąd zapisu — czy jesteś zalogowany?"; })
+        .catch(err => { wiadomosc.textContent = "Błąd: " + err.message; });
 }
 
 // ------------------- DODAWANIE PRODUKTU -------------------
@@ -362,26 +314,57 @@ function loadCarriers() {
     var select = document.getElementById("carrier");
     if (!select) return;
     fetch("/api/carrier")
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
-            data.forEach(c => {
+            data.forEach(function(c) {
                 var opt = document.createElement("option");
                 opt.value = c.id;
                 opt.textContent = c.name + (c.hardware ? " (" + c.hardware + ")" : "");
                 select.appendChild(opt);
             });
         })
-        .catch(err => console.error("Błąd ładowania nośników:", err));
+        .catch(function(err) { console.error("Błąd ładowania nośników:", err); });
+}
+
+// File upload — converts to base64 data URL for <img> preview and sends link field
+function initFileUpload() {
+    var fileInput = document.getElementById("image-file");
+    var fileNameDisplay = document.getElementById("file-name-display");
+    if (!fileInput) return;
+
+    fileInput.addEventListener("change", function() {
+        var file = fileInput.files[0];
+        if (!file) return;
+        if (fileNameDisplay) fileNameDisplay.textContent = file.name;
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            // Store data URL so addProduct() can send it
+            fileInput.dataset.dataUrl = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 function addProduct() {
     var wiadomosc = document.getElementById("wiadomosc");
+    var fileInput = document.getElementById("image-file");
+    var linkInput = document.getElementById("link");
+
+    // Use file upload if available, otherwise fall back to URL field
+    var imageLink = "";
+    if (fileInput && fileInput.dataset.dataUrl) {
+        imageLink = fileInput.dataset.dataUrl;
+    } else if (linkInput) {
+        imageLink = linkInput.value;
+    }
+
     var payload = {
         title: document.getElementById("title").value,
         price: parseFloat(document.getElementById("price").value),
         stock: parseInt(document.getElementById("stock").value),
         carrier: parseInt(document.getElementById("carrier").value),
-        link: document.getElementById("link").value
+        link: imageLink
     };
 
     fetch("/api/products", {
@@ -389,29 +372,35 @@ function addProduct() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     })
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
             if (data.ok) {
                 wiadomosc.textContent = "Produkt dodany pomyślnie";
-                setTimeout(() => { window.location.href = "produkty.html"; }, 1000);
+                setTimeout(function() { window.location.href = "produkty.html"; }, 1000);
             } else {
-                wiadomosc.textContent = "Błąd dodawania produktu - czy jesteś zalogowany?";
+                wiadomosc.textContent = "Błąd dodawania produktu — czy jesteś zalogowany?";
             }
         })
-        .catch(err => {
-            wiadomosc.textContent = "Błąd: " + err.message;
-        });
+        .catch(err => { wiadomosc.textContent = "Błąd: " + err.message; });
 }
 
-// ------------------- INICJALIZACJA -------------------
-document.addEventListener("DOMContentLoaded", function () {
-    // pole wyszukiwania - obsługa Enter i wpisywania
+// ------------------- INIT -------------------
+document.addEventListener("DOMContentLoaded", function() {
     var searchInput = document.getElementById("szukaj_input");
-    if (searchInput) {
-        searchInput.addEventListener("keyup", filterProducts);
-    }
+    if (searchInput) searchInput.addEventListener("keyup", filterProducts);
+
     var lupa = document.getElementById("lupa");
-    if (lupa) {
-        lupa.addEventListener("click", filterProducts);
-    }
+    if (lupa) lupa.addEventListener("click", filterProducts);
+
+    initFileUpload();
+
+    // Mark active tab
+    var path = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.menu_href').forEach(function(a) {
+        var href = a.getAttribute('href');
+        if (href === path) {
+            var btn = a.querySelector('.menu_button');
+            if (btn) btn.classList.add('active');
+        }
+    });
 });
