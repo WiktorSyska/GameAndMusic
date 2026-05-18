@@ -1,5 +1,5 @@
 // ============================================================
-// GameStart - scripts.js
+// GameAndMusic - scripts.js
 // ============================================================
 
 // ------------------- ACTIVE TAB -------------------
@@ -117,6 +117,7 @@ function showProducts(lista) {
             '<div class="game-card-body">' +
             '<div class="game-card-title">' + produkt.title + '</div>' +
             '<div class="game-card-seller">' + produkt.seller + '</div>' +
+            (produkt.platform ? '<div class="game-card-platform">' + produkt.carrier + ' · ' + produkt.platform + '</div>' : '') +
             '<div class="game-card-footer">' +
             '<span class="game-card-price">' + produkt.price + ' zł</span>' +
             '<button class="add-to-cart" data-added="' + added + '" onclick="addToCart(' + produkt.id + ')">' + (added ? 'Dodano' : 'Dodaj') + '</button>' +
@@ -193,7 +194,7 @@ function showCart() {
                     '<img src="' + produkt.image + '" alt="' + produkt.title + '" class="list-item-thumb" onerror="this.style.opacity=\'0\'">' +
                     '<div class="list-item-info">' +
                     '<div class="list-item-title">' + produkt.title + '</div>' +
-                    '<div class="list-item-seller">' + produkt.seller + '</div>' +
+                    '<div class="list-item-seller">' + produkt.seller + (produkt.platform ? ' · ' + produkt.platform : '') + '</div>' +
                     '</div>' +
                     '<span class="list-item-price neutral">' + produkt.price.toFixed(2) + ' zł</span>' +
                     '<button class="list-item-action" onclick="addToCart(' + produkt.id + ')">Usuń</button>';
@@ -224,6 +225,103 @@ function buyNow() {
             }
         })
         .catch(err => { if (wiadomosc) wiadomosc.textContent = "Błąd: " + err.message; });
+}
+
+// ------------------- STRONA "TWOJE PRODUKTY" -------------------
+function loadMyPage() {
+    loadMyProducts();
+    loadTransactions();
+}
+
+function loadMyProducts() {
+    var container = document.getElementById("my-products");
+    if (!container) return;
+
+    fetch("/api/myproducts")
+        .then(r => r.json())
+        .then(data => {
+            var products = data.productList || [];
+            if (products.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nie masz wystawionych produktów</div>';
+                return;
+            }
+
+            var list = document.createElement('div');
+            list.className = 'list-view';
+
+            products.forEach(function(p) {
+                var item = document.createElement('div');
+                item.className = 'my-product-item';
+                item.innerHTML =
+                    '<img src="' + p.image + '" alt="' + p.title + '" class="list-item-thumb" onerror="this.style.opacity=\'0\'">' +
+                    '<div class="my-product-info">' +
+                        '<div class="my-product-title">' + p.title + '</div>' +
+                        '<div class="my-product-meta">' + (p.platform ? p.carrier + ' · ' + p.platform + ' · ' : '') + 'Stan: ' + p.stock + '</div>' +
+                    '</div>' +
+                    '<span class="my-product-price">' + p.price.toFixed(2) + ' zł</span>' +
+                    '<div class="my-product-actions">' +
+                        '<button class="btn-edit" onclick="openEditModal(' + p.id + ',\'' + p.title.replace(/'/g, "\\'") + '\',' + p.price + ',' + p.stock + ')">Edytuj</button>' +
+                        '<button class="btn-delete" onclick="deleteProduct(' + p.id + ')">Usuń</button>' +
+                    '</div>';
+                list.appendChild(item);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(list);
+        })
+        .catch(function() { container.innerHTML = '<div class="empty-state">Błąd ładowania produktów</div>'; });
+}
+
+function openEditModal(id, title, price, stock) {
+    document.getElementById("edit-id").value = id;
+    document.getElementById("edit-title").value = title;
+    document.getElementById("edit-price").value = price;
+    document.getElementById("edit-stock").value = stock;
+    document.getElementById("edit-wiadomosc").textContent = "";
+    document.getElementById("edit-modal").style.display = "flex";
+}
+
+function closeEditModal() {
+    document.getElementById("edit-modal").style.display = "none";
+}
+
+function saveEdit() {
+    var id = parseInt(document.getElementById("edit-id").value);
+    var title = document.getElementById("edit-title").value;
+    var price = parseFloat(document.getElementById("edit-price").value);
+    var stock = parseInt(document.getElementById("edit-stock").value);
+    var msg = document.getElementById("edit-wiadomosc");
+
+    fetch("/api/products", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id, title: title, price: price, stock: stock, carrier: 0, link: "" })
+    })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                closeEditModal();
+                loadMyProducts();
+            } else {
+                msg.textContent = "Błąd zapisu";
+            }
+        })
+        .catch(err => { msg.textContent = "Błąd: " + err.message; });
+}
+
+function deleteProduct(id) {
+    if (!confirm("Na pewno chcesz usunąć ten produkt?")) return;
+
+    fetch("/api/products/" + id, { method: "DELETE" })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                loadMyProducts();
+            } else {
+                alert("Nie udało się usunąć produktu");
+            }
+        })
+        .catch(function() { alert("Błąd połączenia"); });
 }
 
 // ------------------- TRANSAKCJE -------------------
@@ -263,7 +361,7 @@ function loadTransactions() {
                     '<img src="' + produkt.image + '" alt="' + produkt.title + '" class="list-item-thumb" onerror="this.style.opacity=\'0\'">' +
                     '<div class="list-item-info">' +
                     '<div class="list-item-title">' + produkt.title + '</div>' +
-                    '<div class="list-item-seller">' + produkt.seller + '</div>' +
+                    '<div class="list-item-seller">' + produkt.seller + (produkt.platform ? ' · ' + produkt.platform : '') + '</div>' +
                     '</div>' +
                     '<span class="list-item-price ' + priceClass + '">' + priceStr + '</span>';
                 listView.appendChild(item);
@@ -384,6 +482,50 @@ function addProduct() {
         .catch(err => { wiadomosc.textContent = "Błąd: " + err.message; });
 }
 
+// ------------------- DYNAMICZNE MENU -------------------
+function isLoggedIn() {
+    return !!localStorage.getItem("token");
+}
+
+function buildMenuButtons() {
+    var container = document.getElementById("menu-buttons");
+    if (!container) return;
+
+    var logoLink = document.getElementById("logo_href");
+    if (logoLink && !logoLink.getAttribute("href")) {
+        logoLink.href = isLoggedIn() ? "mainpage.html" : "index.html";
+    }
+
+    var buttons;
+    if (isLoggedIn()) {
+        buttons = [
+            { href: "produkty.html", icon: "img/produkty.png", text: "Twoje produkty" },
+            { href: "ustawienia.html", icon: "img/ustawienia.png", text: "Ustawienia konta" },
+            { href: "basket.html", icon: "img/koszyk.png", text: "Koszyk" }
+        ];
+    } else {
+        buttons = [
+            { href: "register.html", icon: "img/utworzkonto.png", text: "Utwórz konto" },
+            { href: "login.html", icon: "img/ustawienia.png", text: "Zaloguj się" },
+            { href: "basket.html", icon: "img/koszyk.png", text: "Koszyk" }
+        ];
+    }
+
+    var path = window.location.pathname.split('/').pop() || 'index.html';
+    buttons.forEach(function(b) {
+        var a = document.createElement('a');
+        a.href = b.href;
+        a.className = 'menu_href';
+        var div = document.createElement('div');
+        div.className = 'menu_button';
+        if (b.href === path) div.classList.add('active');
+        div.innerHTML = '<img src="' + b.icon + '" alt="">' +
+            '<span class="menu_button_text">' + b.text + '</span>';
+        a.appendChild(div);
+        container.appendChild(a);
+    });
+}
+
 // ------------------- INIT -------------------
 document.addEventListener("DOMContentLoaded", function() {
     var searchInput = document.getElementById("szukaj_input");
@@ -393,8 +535,9 @@ document.addEventListener("DOMContentLoaded", function() {
     if (lupa) lupa.addEventListener("click", filterProducts);
 
     initFileUpload();
+    buildMenuButtons();
 
-    // Mark active tab
+    // Mark active tab (for pages with static menu)
     var path = window.location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.menu_href').forEach(function(a) {
         var href = a.getAttribute('href');

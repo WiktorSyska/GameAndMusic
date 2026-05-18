@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Twoje produkty – GameStart</title>
+    <title>Twoje produkty – GameAndMusic</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
-<body onload="loadTransactions()">
+<body onload="loadMyPage()">
 
 <div id="menu">
     <a href="mainpage.html" id="logo_href">
-        <img src="img/logo.png" alt="GameStart" id="logo_img">
+        <img src="img/logo.png" alt="GameAndMusic" id="logo_img">
     </a>
     <div id="szukaj">
-        <input type="text" id="szukaj_input" placeholder="Szukaj w GameStart">
+        <input type="text" id="szukaj_input" placeholder="Szukaj w GameAndMusic">
         <div id="lupa"><img src="img/lupa.png" alt="szukaj"></div>
     </div>
     <div class="menu-spacer"></div>
@@ -32,7 +32,7 @@
             <span class="menu_button_text">Ustawienia konta</span>
         </div>
     </a>
-    <a href="koszyk.html" class="menu_href">
+    <a href="basket.html" class="menu_href">
         <div class="menu_button">
             <img src="img/koszyk.png" alt="">
             <span class="menu_button_text">Koszyk</span>
@@ -41,7 +41,20 @@
 </div>
 
 <div id="container">
-    <h1>Twoje transakcje</h1>
+    <h1>Wystawione produkty</h1>
+    <div id="my-products">
+        <div class="empty-state">Ładowanie…</div>
+    </div>
+
+    <div class="action-bar">
+        <a href="addproduct.html">
+            <button class="btn-primary">+ Wystaw produkt</button>
+        </a>
+    </div>
+
+    <hr class="section-divider">
+
+    <h1>Historia transakcji</h1>
 
     <div class="balance-bar">
         <span class="balance-label">Bilans konta</span>
@@ -51,11 +64,19 @@
     <div id="transactions-list">
         <div class="empty-state">Ładowanie…</div>
     </div>
+</div>
 
-    <div class="action-bar">
-        <a href="addproduct.html">
-            <button class="btn-primary">+ Wystaw produkt</button>
-        </a>
+<!-- Modal edycji -->
+<div id="edit-modal" class="modal-overlay" style="display:none;">
+    <div class="form-card modal-card">
+        <h1>Edytuj produkt</h1>
+        <input type="hidden" id="edit-id">
+        <input type="text" id="edit-title" placeholder="Nazwa produktu">
+        <input type="number" id="edit-price" placeholder="Cena (zł)" step="0.01" min="0">
+        <input type="number" id="edit-stock" placeholder="Ilość w magazynie" min="0">
+        <button class="btn-primary" onclick="saveEdit()">Zapisz</button>
+        <button class="btn-danger" onclick="closeEditModal()">Anuluj</button>
+        <div id="edit-wiadomosc"></div>
     </div>
 </div>
 

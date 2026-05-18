@@ -8,9 +8,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddProduct {
+    Long id;
     String title;
-    float price;
-    int stock;
-    int carrier;
+    Float price;
+    Integer stock;
+    Integer carrier;
     String link;
 }

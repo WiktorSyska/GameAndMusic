@@ -57,7 +57,7 @@ public class ImageController {
         } catch (IOException e) {
             System.err.println("Wystąpił błąd podczas pobierania i zapisywania zdjęcia: " + e.getMessage());
         }
-        return "img\\plyta-cd.jpg";
+        return "img/plyta-cd.jpg";
     }
 
     private static String generateRandomFileName() {
@@ -65,6 +65,6 @@ public class ImageController {
     }
 
     private static String getRelativePath(Path targetPath, Path basePath) {
-        return basePath.relativize(targetPath).toString();
+        return basePath.relativize(targetPath).toString().replace('\\', '/');
     }
 }

@@ -3,21 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Koszyk – GameStart</title>
+    <title>Koszyk – GameAndMusic</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body onload="showCart()">
 <div id="menu">
-    <a href="index.html" id="logo_href"><img src="img/logo.png" alt="GameStart" id="logo_img"></a>
+    <a id="logo_href"><img src="img/logo.png" alt="GameAndMusic" id="logo_img"></a>
     <div id="szukaj">
-        <input type="text" id="szukaj_input" placeholder="Szukaj w GameStart">
+        <input type="text" id="szukaj_input" placeholder="Szukaj w GameAndMusic">
         <div id="lupa"><img src="img/lupa.png" alt="szukaj"></div>
     </div>
     <div class="menu-spacer"></div>
-    <a href="register.html" class="menu_href"><div class="menu_button"><img src="img/utworzkonto.png" alt=""><span class="menu_button_text">Utwórz konto</span></div></a>
-    <a href="login.html" class="menu_href"><div class="menu_button"><img src="img/ustawienia.png" alt=""><span class="menu_button_text">Zaloguj się</span></div></a>
-    <a href="basket.html" class="menu_href"><div class="menu_button"><img src="img/koszyk.png" alt=""><span class="menu_button_text">Koszyk</span></div></a>
+    <div id="menu-buttons"></div>
 </div>
 <div id="container">
     <h1>Zawartość koszyka</h1>

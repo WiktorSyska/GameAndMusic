@@ -17,6 +17,8 @@ public class ProductDTO {
     String seller;
     int stock;
     String image;
+    String carrier;
+    String platform;
     public ProductDTO(Product product){
         id = product.getId();
         title = product.getProductType().getTitle();
@@ -24,6 +26,10 @@ public class ProductDTO {
         seller = product.getSeller().getName();
         stock = product.getStock();
         image = product.getImageUrl();
+        if(product.getDataCarrier() != null) {
+            carrier = product.getDataCarrier().getName();
+            platform = product.getDataCarrier().getHardware();
+        }
     }
     public ProductDTO(Transaction transaction, boolean inv){
         this(transaction.getProduct());

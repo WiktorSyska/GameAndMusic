@@ -36,7 +36,7 @@ public class Profile {
     @GetMapping("/api/profile")
     Address getAddres(){
         Client u = sessions.getClient();
-        if(u==null)throw new RuntimeException();
+        if(u==null) return null;
         return u.getAddress();
     }
 }
